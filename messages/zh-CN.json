@@ -1,0 +1,16 @@
+{
+  "HomePage": {
+    "title": "主页"
+  },
+  "Theme": {
+    "light": "浅色",
+    "dark": "深色",
+    "system": "跟随系统",
+    "label": "切换主题"
+  },
+  "LocaleSwitcher": {
+    "en-US": "英语",
+    "zh-CN": "简体中文",
+    "label": "语言"
+  }
+}

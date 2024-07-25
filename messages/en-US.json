@@ -1,0 +1,16 @@
+{
+  "HomePage": {
+    "title": "Home"
+  },
+  "Theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "label": "Toggle Theme"
+  },
+  "LocaleSwitcher": {
+    "en-US": "English",
+    "zh-CN": "Simplified Chinese",
+    "label": "Language"
+  }
+}
