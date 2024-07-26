@@ -6,6 +6,7 @@ import {
   PlugZap,
   Search,
   Plus,
+  LoaderCircle,
 } from "lucide-react";
 
 export type IconKeys = keyof typeof icons;
@@ -22,6 +23,7 @@ const icons = {
   logo: PlugZap,
   search: Search,
   plus: Plus,
+  loading: LoaderCircle,
 };
 
 export const Icons: IconsType = icons;

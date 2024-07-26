@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import "./globals.css";
+import "../styles/index.css";
 import { getLocale, getMessages } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -28,14 +28,10 @@ export default async function RootLayout({
       <head />
       <body className={inter.className}>
         <NextIntlClientProvider messages={messages}>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
+          <ThemeProvider disableTransitionOnChange>
             <div
               vaul-drawer-wrapper=""
+              data-theme
               className="relative flex min-h-screen flex-col bg-muted/40"
             >
               <Header />

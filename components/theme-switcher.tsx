@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Icons } from "@/components/icons";
 import { useTranslations } from "next-intl";
+import { transitionViewIfSupported } from "@/lib/dom";
+import { flushSync } from "react-dom";
 
 export function ThemeSwitcher() {
   const { theme, setTheme } = useTheme();
@@ -33,6 +35,11 @@ export function ThemeSwitcher() {
     },
   ];
 
+  const buildThemeTransition = (theme: string) => {
+    transitionViewIfSupported(() => {
+      flushSync(() => setTheme(theme));
+    });
+  };
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -43,7 +50,10 @@ export function ThemeSwitcher() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
+        <DropdownMenuRadioGroup
+          value={theme}
+          onValueChange={buildThemeTransition}
+        >
           {items.map((item) => (
             <DropdownMenuRadioItem key={item.value} value={item.value}>
               {item.label}

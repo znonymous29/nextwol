@@ -28,7 +28,7 @@ import {
   FormMessage,
 } from "./ui/form";
 import { Input } from "./ui/input";
-import { useState } from "react";
+import { Dispatch, SetStateAction, useState } from "react";
 
 const deviceFormSchema = z.object({
   name: z
@@ -55,10 +55,15 @@ const deviceFormSchema = z.object({
 
 type DeviceFormValues = z.infer<typeof deviceFormSchema>;
 
-const defaultValues: Partial<DeviceFormValues> = {};
+interface DeviceFormProps {
+  type: "create" | "update";
+  setOpen?: Dispatch<SetStateAction<boolean>>;
+}
 
-export function DeviceForm() {
-  const [isOpen, setIsOpen] = useState(false);
+export function DeviceForm({ type = "create", setOpen }: DeviceFormProps) {
+  const defaultValues: Partial<DeviceFormValues> = {};
+
+  const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<DeviceFormValues>({
     resolver: zodResolver(deviceFormSchema),
@@ -66,7 +71,8 @@ export function DeviceForm() {
   });
 
   function onSubmit(data: DeviceFormValues) {
-    setIsOpen(false);
+    setIsLoading(true);
+    // TODO: Submit data to the server
     toast({
       title: "You submitted the following values:",
       description: (
@@ -75,10 +81,11 @@ export function DeviceForm() {
         </pre>
       ),
     });
+    setIsLoading(false);
   }
 
   async function clickHandler() {
-    const output = await form.trigger();
+    await form.trigger();
     if (form.formState.isValid) {
       console.log(form.getValues());
       onSubmit(form.getValues());
@@ -86,82 +93,60 @@ export function DeviceForm() {
   }
 
   return (
-    <>
-      <Button
-        onClick={() => {
-          toast({
-            title: "Scheduled: Catch up",
-            description: "Friday, February 10, 2023 at 5:57 PM",
-          });
-        }}
-      >
-        <Icons.plus className="mr-2 h-4 w-4" />
-        test
-      </Button>
-      <Credenza open={isOpen} onOpenChange={setIsOpen}>
-        <CredenzaTrigger asChild>
-          <Button>
-            <Icons.plus className="mr-2 h-4 w-4" />
-            Add Device
-          </Button>
-        </CredenzaTrigger>
-        <CredenzaContent>
-          <CredenzaHeader>
-            <CredenzaTitle>Add Device</CredenzaTitle>
-          </CredenzaHeader>
-          <Form {...form}>
-            <div className="space-y-8">
-              <CredenzaBody className="space-y-4 pb-4 text-center text-sm sm:pb-0 sm:text-left">
-                <FormField
-                  control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Your name" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="mac"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>MAC Address</FormLabel>
-                      <FormControl>
-                        <Input placeholder="AA:BB:CC:DD:EE:FF" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="ip"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>IP Address</FormLabel>
-                      <FormControl>
-                        <Input placeholder="192.168.0.1" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </CredenzaBody>
-              <CredenzaFooter>
-                <Button onClick={clickHandler}>Submit</Button>
-                <CredenzaClose asChild>
-                  <Button variant="outline">Close</Button>
-                </CredenzaClose>
-              </CredenzaFooter>
-            </div>
-          </Form>
-        </CredenzaContent>
-      </Credenza>
-    </>
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 space-y-6">
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Name</FormLabel>
+              <FormControl>
+                <Input placeholder="Your name" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="mac"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>MAC Address</FormLabel>
+              <FormControl>
+                <Input placeholder="AA:BB:CC:DD:EE:FF" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="ip"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>IP Address</FormLabel>
+              <FormControl>
+                <Input placeholder="192.168.0.1" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <Button disabled={isLoading} type="submit">
+          {isLoading ? (
+            <>
+              <Icons.loading className="mr-2 h-4 w-4 animate-spin" />
+              Please wait
+            </>
+          ) : type === "create" ? (
+            "Submit"
+          ) : (
+            "Update"
+          )}
+        </Button>
+      </form>
+    </Form>
   );
 }
