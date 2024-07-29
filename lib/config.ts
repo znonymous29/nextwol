@@ -1,0 +1,72 @@
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "fs";
+import { join } from "path";
+import { parse, stringify } from "yaml";
+import { Device } from "./types";
+
+export const CONF_DIR = join(process.cwd(), "config");
+
+export function checkAndCopyConfig(config: string) {
+  if (!existsSync(CONF_DIR)) {
+    mkdirSync(CONF_DIR, { recursive: true });
+  }
+  const configYaml = join(CONF_DIR, config);
+  if (!existsSync(configYaml)) {
+    if (!existsSync(configYaml)) {
+      const configTemplate = join(process.cwd(), "template", config);
+      try {
+        copyFileSync(configTemplate, configYaml);
+        console.info("%s was copied to the config folder", config);
+      } catch (err) {
+        console.error("error copying config", err);
+        throw err;
+      }
+
+      return true;
+    }
+  }
+
+  try {
+    parse(readFileSync(configYaml, "utf8"));
+    return true;
+  } catch (e) {
+    return { ...{ e }, config };
+  }
+}
+
+export function getDeviceConfig() {
+  checkAndCopyConfig("device.yaml");
+
+  const deviceYaml = join(CONF_DIR, "device.yaml");
+  const rawFileContents = readFileSync(deviceYaml, "utf8");
+
+  return parse(rawFileContents) ?? {};
+}
+
+export function getAllDevice(): Device[] {
+  const devices = getDeviceConfig();
+  return devices.map((deviceObject: Record<string, any>) => {
+    const [id, deviceInfo] = Object.entries(deviceObject)[0];
+    return { id, ...(deviceInfo as Record<string, any>) } as Device;
+  });
+}
+
+export function saveDeviceConfig(config: any) {
+  const deviceYaml = join(CONF_DIR, "device.yaml");
+  const content = stringify(config);
+
+  try {
+    writeFileSync(deviceYaml, content);
+    console.info("device file was saved to the config folder");
+  } catch (err) {
+    console.error("error saving device config", err);
+    throw err;
+  }
+
+  return true;
+}

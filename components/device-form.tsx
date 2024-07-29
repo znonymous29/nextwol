@@ -51,6 +51,7 @@ const deviceFormSchema = z.object({
     version: "v4",
     message: "Invalid IPv4 address",
   }),
+  description: z.string().optional(),
 });
 
 type DeviceFormValues = z.infer<typeof deviceFormSchema>;
@@ -129,6 +130,19 @@ export function DeviceForm({ type = "create", setOpen }: DeviceFormProps) {
               <FormLabel>IP Address</FormLabel>
               <FormControl>
                 <Input placeholder="192.168.0.1" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="description"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Description(Optional)</FormLabel>
+              <FormControl>
+                <Input placeholder="Description" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
