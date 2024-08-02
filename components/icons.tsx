@@ -8,6 +8,8 @@ import {
   Plus,
   LoaderCircle,
   Monitor,
+  FileSearch,
+  CirclePower,
 } from "lucide-react";
 
 export type IconKeys = keyof typeof icons;
@@ -26,6 +28,8 @@ const icons = {
   plus: Plus,
   loading: LoaderCircle,
   device: Monitor,
+  empty: FileSearch,
+  power: CirclePower,
 };
 
 export const Icons: IconsType = icons;

@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
+import { SwitchDevice } from "@/components/ui/switch-device";
 import { cn } from "@/lib/utils";
 import { Icons } from "./icons";
 import { DeviceStatusDot } from "./device-status-dot";
@@ -16,23 +16,24 @@ import { Device } from "@/lib/types";
 
 export function DeviceCard({ device }: { device: Device }) {
   function toggleSwitch(value: boolean) {
+    device.isOnline = value;
     console.log(value);
   }
   return (
-    <Card className="w-[380px]">
+    <Card>
       <CardHeader>
         <CardTitle>
           <div className="flex justify-between">
             <div className="flex items-stretch">
-              <Icons.device className="text-primary h-8 w-8"></Icons.device>
-              <DeviceStatusDot isOnline={device.isOnline} />
+              <Icons.device className="h-8 w-8 text-primary"></Icons.device>
+              <DeviceStatusDot isOnline={true} />
             </div>
-            <Switch checked={device.isOnline} onCheckedChange={toggleSwitch} />
+            <SwitchDevice checked={true} onCheckedChange={toggleSwitch} />
           </div>
         </CardTitle>
       </CardHeader>
       <CardContent className="grid gap-4">
-        <div className="flex flex-col  items-start ">
+        <div className="flex flex-col items-start">
           <CardTitle className="text-3xl">{device.name}</CardTitle>
           <CardDescription className="h-6">
             {device.description}

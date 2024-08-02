@@ -4,5 +4,5 @@ export interface Device {
   mac: string;
   description?: string;
   ip: string;
-  isOnline: boolean;
+  isOnline?: boolean;
 }

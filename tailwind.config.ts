@@ -67,10 +67,30 @@ const config = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        "slide-in-left": {
+          "0%": {
+            visibility: "visible",
+            transform: "translate3d(-100%, 0, 0)",
+          },
+          "100%": {
+            transform: "translate3d(0, 0, 0)",
+          },
+        },
+        "slide-in-right": {
+          "0%": {
+            visibility: "visible",
+            transform: "translate3d(100%, 0, 0)",
+          },
+          "100%": {
+            transform: "translate3d(0, 0, 0)",
+          },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "slide-in-left": "slide-in-left 0.2s ease-in-out",
+        "slide-in-right": "slide-in-right 0.2s ease-in-out",
       },
     },
   },

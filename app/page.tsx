@@ -1,22 +1,21 @@
+import Home from "@/components/Home";
 import { DeviceList } from "@/components/device-list";
 import { DeviceModal } from "@/components/device-modal";
 import { Search } from "@/components/search";
-import { getAllDevice, getDeviceConfig } from "@/lib/config";
+import { useDevice } from "@/hooks/use-device";
+import { getDeviceConfig } from "@/lib/config";
+import { Device } from "@/lib/types";
+import { getBaseURL } from "@/lib/utils";
+import { Metadata } from "next";
 import { useTranslations } from "next-intl";
+import useSWR from "swr";
 
-export default function Home() {
-  const t = useTranslations("HomePage");
-  const devices = getAllDevice();
-  console.log("out devices:", devices);
-  return (
-    <section className="container px-1 grid items-center gap-6 pb-8 pt-6 md:px-8 md:py-10">
-      <header className="flex h-14 items-center gap-4 border-b px-2 lg:h-[60px] lg:px-6">
-        <div className="w-full flex-1">
-          <Search />
-        </div>
-        <DeviceModal type="create" />
-      </header>
-      {devices.length > 0 ? <DeviceList devices={devices} /> : null}
-    </section>
-  );
+export const metadata: Metadata = {
+  title: "NextWOL",
+  description: "A simple Wake-on-LAN utility build with Next.js",
+};
+
+export default async function Page() {
+  // const t = await useTranslations("HomePage");
+  return <Home />;
 }

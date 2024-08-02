@@ -8,19 +8,29 @@ export function DeviceStatusDot({
   isOnline: boolean;
 }) {
   return (
-    <span className={cn(className, "relative flex h-2 w-2")}>
+    <div className="flex items-center">
+      <span className={cn(className, "relative flex h-2 w-2 self-start")}>
+        <span
+          className={cn(
+            isOnline ? "bg-green-400" : "bg-red-500",
+            "absolute inline-flex h-full w-full animate-ping rounded-full opacity-75",
+          )}
+        ></span>
+        <span
+          className={cn(
+            isOnline ? "bg-green-400" : "bg-red-500",
+            "relative inline-flex h-2 w-2 rounded-full",
+          )}
+        ></span>
+      </span>
       <span
         className={cn(
-          isOnline ? "bg-green-400" : "bg-red-500",
-          "animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
+          isOnline ? "text-green-400/90" : "text-red-500/90",
+          "ml-2 text-base",
         )}
-      ></span>
-      <span
-        className={cn(
-          isOnline ? "bg-green-400" : "bg-red-500",
-          "relative inline-flex rounded-full h-2 w-2"
-        )}
-      ></span>
-    </span>
+      >
+        {isOnline ? "Online" : "Offline"}
+      </span>
+    </div>
   );
 }

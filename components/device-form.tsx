@@ -29,6 +29,7 @@ import {
 } from "./ui/form";
 import { Input } from "./ui/input";
 import { Dispatch, SetStateAction, useState } from "react";
+import { useSaveDevice } from "@/hooks/use-device";
 
 const deviceFormSchema = z.object({
   name: z
@@ -45,7 +46,7 @@ const deviceFormSchema = z.object({
       RegExp("((([a-f0-9]{2}:){5})|(([a-f0-9]{2}-){5}))[a-f0-9]{2}", "gi"),
       {
         message: "Invalid MAC address",
-      }
+      },
     ),
   ip: z.string().ip({
     version: "v4",
@@ -66,6 +67,23 @@ export function DeviceForm({ type = "create", setOpen }: DeviceFormProps) {
 
   const [isLoading, setIsLoading] = useState(false);
 
+  const { trigger, isMutating } = useSaveDevice({
+    onSuccess: () => {
+      toast({
+        title: "Device saved successfully",
+        description: "The device has been saved successfully",
+      });
+      setOpen(false);
+    },
+    onError: (error) => {
+      toast({
+        title: "Error saving device",
+        description: error.message,
+        status: "error",
+      });
+    },
+  });
+
   const form = useForm<DeviceFormValues>({
     resolver: zodResolver(deviceFormSchema),
     defaultValues,
@@ -73,7 +91,13 @@ export function DeviceForm({ type = "create", setOpen }: DeviceFormProps) {
 
   function onSubmit(data: DeviceFormValues) {
     setIsLoading(true);
-    // TODO: Submit data to the server
+    // TODO: Submit data to the
+    if (type === "create") {
+      const res = fetch(`/api/device/${data.name}`, {
+        method: "POST",
+        body: JSON.stringify(data),
+      });
+    }
     toast({
       title: "You submitted the following values:",
       description: (
@@ -148,7 +172,7 @@ export function DeviceForm({ type = "create", setOpen }: DeviceFormProps) {
             </FormItem>
           )}
         />
-        <Button disabled={isLoading} type="submit">
+        <Button disabled={isLoading} type="submit" className="w-full md:w-28">
           {isLoading ? (
             <>
               <Icons.loading className="mr-2 h-4 w-4 animate-spin" />

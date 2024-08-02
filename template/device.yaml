@@ -1,5 +1,5 @@
-- 4f90d13a42:
-    name: device1
+devices:
+  - name: device1
     mac: 00:1A:2B:3C:4D:5E
     ip: 192.168.0.42
     description: Device 1

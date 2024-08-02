@@ -39,21 +39,25 @@ export function checkAndCopyConfig(config: string) {
   }
 }
 
-export function getDeviceConfig() {
+export function getDeviceConfig(): Device[] {
   checkAndCopyConfig("device.yaml");
 
   const deviceYaml = join(CONF_DIR, "device.yaml");
   const rawFileContents = readFileSync(deviceYaml, "utf8");
 
-  return parse(rawFileContents) ?? {};
+  const devices = parse(rawFileContents).devices ?? [];
+  return devices;
 }
 
-export function getAllDevice(): Device[] {
-  const devices = getDeviceConfig();
-  return devices.map((deviceObject: Record<string, any>) => {
-    const [id, deviceInfo] = Object.entries(deviceObject)[0];
-    return { id, ...(deviceInfo as Record<string, any>) } as Device;
-  });
+export function checkDuplicateDeviceName(deviceArr: Device[]) {
+  const uniqueNames = new Set();
+  for (const device of deviceArr) {
+    if (uniqueNames.has(device.name)) {
+      return true;
+    }
+    uniqueNames.add(device.name);
+  }
+  return false;
 }
 
 export function saveDeviceConfig(config: any) {
