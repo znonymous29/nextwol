@@ -10,6 +10,11 @@ import {
   Monitor,
   FileSearch,
   CirclePower,
+  MoreVertical,
+  CircleCheck,
+  CircleX,
+  Plug,
+  SatelliteDish,
 } from "lucide-react";
 
 export type IconKeys = keyof typeof icons;
@@ -30,6 +35,10 @@ const icons = {
   device: Monitor,
   empty: FileSearch,
   power: CirclePower,
+  more: MoreVertical,
+  success: CircleCheck,
+  error: CircleX,
+  wake: SatelliteDish,
 };
 
 export const Icons: IconsType = icons;

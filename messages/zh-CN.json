@@ -1,6 +1,47 @@
 {
   "HomePage": {
-    "title": "主页"
+    "title": "主页",
+    "search": "搜索设备名称、IP或者MAC地址",
+    "edit": "编辑",
+    "delete": "删除",
+    "more": "更多",
+    "wait": "请等待...",
+    "submit": "提交",
+    "update": "更新",
+    "cancel": "取消",
+    "device": {
+      "online": "在线",
+      "offline": "离线",
+      "ip": "IP 地址",
+      "mac": "MAC 地址",
+      "create": "创建设备",
+      "createFormDesc": "填写下面的表单以创建设备。",
+      "update": "更新设备",
+      "updateFormDesc": "修改下面的表单以更新设备。",
+      "delete": "删除设备",
+      "deleteConfirmTitle": "您确定要删除此设备吗？",
+      "deleteConfirmDesc": "这将从您的配置中移除此设备。",
+      "name": "名称",
+      "namePlaceholder": "唯一的设备名称",
+      "description": "描述",
+      "optional": "可选",
+      "wakeUp": "唤醒"
+    },
+    "toast": {
+      "wakeSuccess": "唤醒",
+      "wakeSuccessDesc": "设备正在被唤醒",
+      "wakeAlready": "设备已在线",
+      "wakeAlreadyDesc": "设备已经在线了",
+      "createSuccess": "设备保存成功",
+      "createSuccessDesc": "设备已成功保存",
+      "createError": "设备保存出错",
+      "updateSuccess": "设备更新成功",
+      "updateSuccessDesc": "设备已成功更新",
+      "updateError": "设备更新失败",
+      "deleteSuccess": "设备删除成功",
+      "deleteSuccessDesc": "设备已成功删除",
+      "deleteError": "设备删除出错"
+    }
   },
   "Theme": {
     "light": "浅色",
@@ -9,7 +50,7 @@
     "label": "切换主题"
   },
   "LocaleSwitcher": {
-    "en-US": "英语",
+    "en-US": "English",
     "zh-CN": "简体中文",
     "label": "语言"
   }

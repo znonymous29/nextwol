@@ -1,19 +1,8 @@
 "use client";
 
-import {
-  Credenza,
-  CredenzaBody,
-  CredenzaClose,
-  CredenzaContent,
-  CredenzaDescription,
-  CredenzaFooter,
-  CredenzaHeader,
-  CredenzaTitle,
-  CredenzaTrigger,
-} from "@/components/ui/credenza";
 import { Button } from "./ui/button";
 
-import { set, z } from "zod";
+import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { Icons } from "./icons";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,15 +10,16 @@ import { toast } from "./ui/use-toast";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "./ui/form";
 import { Input } from "./ui/input";
-import { Dispatch, SetStateAction, useState } from "react";
-import { useSaveDevice } from "@/hooks/use-device";
+import { Dispatch, SetStateAction } from "react";
+import { useCreateDevice, useEditDevice } from "@/hooks/use-device";
+import { Device } from "@/lib/types";
+import { useTranslations } from "next-intl";
 
 const deviceFormSchema = z.object({
   name: z
@@ -58,62 +48,91 @@ const deviceFormSchema = z.object({
 type DeviceFormValues = z.infer<typeof deviceFormSchema>;
 
 interface DeviceFormProps {
+  device?: Device | null;
   type: "create" | "update";
-  setOpen?: Dispatch<SetStateAction<boolean>>;
+  setOpen: Dispatch<SetStateAction<boolean>>;
 }
 
-export function DeviceForm({ type = "create", setOpen }: DeviceFormProps) {
-  const defaultValues: Partial<DeviceFormValues> = {};
+export function DeviceForm({
+  device,
+  type = "create",
+  setOpen,
+}: DeviceFormProps) {
+  const defaultValues: Partial<DeviceFormValues> = device
+    ? device
+    : { description: undefined };
+  const t = useTranslations("HomePage");
 
-  const [isLoading, setIsLoading] = useState(false);
+  const { trigger: createDevice, isMutating: createDeviceLoading } =
+    useCreateDevice({
+      onSuccess: () => {
+        toast({
+          toastTitle: (
+            <div className="flex flex-row items-center">
+              <Icons.success className="mr-1 h-5 text-green-400"></Icons.success>
+              {t("toast.createSuccess")}
+            </div>
+          ),
+          description: t("toast.createSuccessDesc"),
+        });
+        setOpen(false);
+      },
+      onError: (error) => {
+        toast({
+          toastTitle: (
+            <div className="flex flex-row items-center">
+              <Icons.error className="mr-1 h-5 text-red-500"></Icons.error>
+              {t("toast.createError")}
+            </div>
+          ),
+          description: error,
+          variant: "destructive",
+        });
+      },
+    });
 
-  const { trigger, isMutating } = useSaveDevice({
-    onSuccess: () => {
-      toast({
-        title: "Device saved successfully",
-        description: "The device has been saved successfully",
-      });
-      setOpen(false);
-    },
-    onError: (error) => {
-      toast({
-        title: "Error saving device",
-        description: error.message,
-        status: "error",
-      });
-    },
-  });
+  const { trigger: updateDevice, isMutating: updateDeviceLoading } =
+    useEditDevice({
+      onSuccess: () => {
+        toast({
+          toastTitle: (
+            <div className="flex flex-row items-center">
+              <Icons.success className="mr-1 h-5 text-green-400"></Icons.success>
+              {t("toast.updateSuccess")}
+            </div>
+          ),
+          description: t("toast.updateSuccessDesc"),
+        });
+        setOpen(false);
+      },
+      onError: (error) => {
+        toast({
+          toastTitle: (
+            <div className="flex flex-row items-center">
+              <Icons.error className="mr-1 h-5 text-red-500"></Icons.error>
+              {t("toast.updateError")}
+            </div>
+          ),
+          description: error,
+          variant: "destructive",
+        });
+      },
+    });
 
+  const loading = createDeviceLoading || updateDeviceLoading;
   const form = useForm<DeviceFormValues>({
     resolver: zodResolver(deviceFormSchema),
     defaultValues,
   });
 
-  function onSubmit(data: DeviceFormValues) {
-    setIsLoading(true);
-    // TODO: Submit data to the
+  function onSubmit() {
     if (type === "create") {
-      const res = fetch(`/api/device/${data.name}`, {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
+      const data = form.getValues();
+      createDevice(data);
     }
-    toast({
-      title: "You submitted the following values:",
-      description: (
-        <pre className="mt-2 w-[340px] rounded-md bg-slate-950 p-4">
-          <code className="text-white">{JSON.stringify(data, null, 2)}</code>
-        </pre>
-      ),
-    });
-    setIsLoading(false);
-  }
-
-  async function clickHandler() {
-    await form.trigger();
-    if (form.formState.isValid) {
-      console.log(form.getValues());
-      onSubmit(form.getValues());
+    if (type === "update" && device) {
+      const data = form.getValues();
+      updateDevice(data);
     }
   }
 
@@ -125,22 +144,9 @@ export function DeviceForm({ type = "create", setOpen }: DeviceFormProps) {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Name</FormLabel>
+              <FormLabel>{t("device.name")}</FormLabel>
               <FormControl>
-                <Input placeholder="Your name" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="mac"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>MAC Address</FormLabel>
-              <FormControl>
-                <Input placeholder="AA:BB:CC:DD:EE:FF" {...field} />
+                <Input placeholder={t("device.namePlaceholder")} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -151,9 +157,22 @@ export function DeviceForm({ type = "create", setOpen }: DeviceFormProps) {
           name="ip"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>IP Address</FormLabel>
+              <FormLabel>{t("device.ip")}</FormLabel>
               <FormControl>
                 <Input placeholder="192.168.0.1" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="mac"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("device.mac")}</FormLabel>
+              <FormControl>
+                <Input placeholder="AA:BB:CC:DD:EE:FF" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -164,24 +183,26 @@ export function DeviceForm({ type = "create", setOpen }: DeviceFormProps) {
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description(Optional)</FormLabel>
+              <FormLabel>
+                {t("device.description")}({t("device.optional")})
+              </FormLabel>
               <FormControl>
-                <Input placeholder="Description" {...field} />
+                <Input placeholder={t("device.description")} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button disabled={isLoading} type="submit" className="w-full md:w-28">
-          {isLoading ? (
+        <Button disabled={loading} type="submit" className="w-full md:w-28">
+          {loading ? (
             <>
               <Icons.loading className="mr-2 h-4 w-4 animate-spin" />
-              Please wait
+              {t("wait")}
             </>
           ) : type === "create" ? (
-            "Submit"
+            t("submit")
           ) : (
-            "Update"
+            t("update")
           )}
         </Button>
       </form>

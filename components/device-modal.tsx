@@ -1,46 +1,57 @@
 "use client";
 
-import { useState } from "react";
+import { Dispatch, SetStateAction, useEffect } from "react";
 import {
   Credenza,
   CredenzaBody,
-  CredenzaClose,
   CredenzaContent,
-  CredenzaFooter,
   CredenzaDescription,
   CredenzaHeader,
   CredenzaTitle,
-  CredenzaTrigger,
 } from "@/components/ui/credenza";
-import { Button } from "./ui/button";
-import { Icons } from "./icons";
-import { DeviceForm } from "./device-form";
 
-interface DeviceModalProps {
+import { DeviceForm } from "./device-form";
+import { Device } from "@/lib/types";
+import { useTranslations } from "next-intl";
+
+interface DeviceModalProps
+  extends React.ComponentPropsWithRef<typeof Credenza> {
   type: "create" | "update";
+  device?: Device | null;
+  open: boolean;
+  setOpen: Dispatch<SetStateAction<boolean>>;
 }
 
-export function DeviceModal({ type }: DeviceModalProps) {
-  const [open, setOpen] = useState(false);
+export function DeviceModal({
+  device,
+  type,
+  open,
+  setOpen,
+  ...props
+}: DeviceModalProps) {
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+  }, [open]);
+  const t = useTranslations("HomePage");
 
   return (
-    <Credenza open={open} onOpenChange={setOpen}>
-      <CredenzaTrigger asChild>
-        <Button>
-          <Icons.plus className="mr-2 h-4 w-4 capitalize" />
-          {type} Device
-        </Button>
-      </CredenzaTrigger>
+    <Credenza open={open} onOpenChange={setOpen} {...props}>
       <CredenzaContent>
         <CredenzaHeader>
-          <CredenzaTitle>Add Device</CredenzaTitle>
+          <CredenzaTitle>
+            {type === "create" ? t("device.create") : t("device.update")}
+          </CredenzaTitle>
           <CredenzaDescription>
-            Fill in the form below to {type} a device.
+            {type === "create"
+              ? t("device.createFormDesc")
+              : t("device.updateFormDesc")}
           </CredenzaDescription>
         </CredenzaHeader>
         <div className="space-y-8">
           <CredenzaBody className="space-y-4 pb-4 text-center text-sm sm:pb-0 sm:text-left">
-            <DeviceForm type={type} setOpen={setOpen} />
+            <DeviceForm device={device} type={type} setOpen={setOpen} />
           </CredenzaBody>
         </div>
       </CredenzaContent>

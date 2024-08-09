@@ -1,6 +1,47 @@
 {
   "HomePage": {
-    "title": "Home"
+    "title": "Home",
+    "search": "Search for name, IP, or MAC address",
+    "edit": "Edit",
+    "delete": "Delete",
+    "more": "More",
+    "wait": "Please wait...",
+    "submit": "Submit",
+    "update": "Update",
+    "cancel": "Cancel",
+    "device": {
+      "online": "Online",
+      "offline": "Offline",
+      "ip": "IP Address",
+      "mac": "MAC Address",
+      "create": "Create Device",
+      "createFormDesc": "Fill in the form below to create a device.",
+      "update": "Update Device",
+      "updateFormDesc": "Fill in the form below to update a device.",
+      "delete": "Delete Device",
+      "deleteConfirmTitle": "Are you sure you want to delete this device?",
+      "deleteConfirmDesc": "This will remove this device from your config.",
+      "name": "Name",
+      "namePlaceholder": "Unique device name",
+      "description": "Description",
+      "optional": "Optional",
+      "wakeUp": "Wake Up"
+    },
+    "toast": {
+      "wakeSuccess": "Wake Up",
+      "wakeSuccessDesc": "The device is being woken up",
+      "wakeAlready": "Device is online",
+      "wakeAlreadyDesc": "The device is already online",
+      "createSuccess": "Device saved successfully",
+      "createSuccessDesc": "The device has been saved successfully",
+      "createError": "Device saved error",
+      "updateSuccess": "Device updated successfully",
+      "updateSuccessDesc": "The device has been updated successfully",
+      "updateError": "Device updated error",
+      "deleteSuccess": "Device deleted successfully",
+      "deleteSuccessDesc": "The device has been deleted successfully",
+      "deleteError": "Device deleted error"
+    }
   },
   "Theme": {
     "light": "Light",
@@ -10,7 +51,7 @@
   },
   "LocaleSwitcher": {
     "en-US": "English",
-    "zh-CN": "Simplified Chinese",
+    "zh-CN": "简体中文",
     "label": "Language"
   }
 }

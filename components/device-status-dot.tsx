@@ -1,12 +1,15 @@
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 export function DeviceStatusDot({
   className,
-  isOnline,
+  isOnline = false,
 }: {
   className?: string;
-  isOnline: boolean;
+  isOnline?: boolean;
 }) {
+  const t = useTranslations("HomePage");
+
   return (
     <div className="flex items-center">
       <span className={cn(className, "relative flex h-2 w-2 self-start")}>
@@ -29,7 +32,7 @@ export function DeviceStatusDot({
           "ml-2 text-base",
         )}
       >
-        {isOnline ? "Online" : "Offline"}
+        {isOnline ? t("device.online") : t("device.offline")}
       </span>
     </div>
   );

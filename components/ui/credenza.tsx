@@ -25,7 +25,7 @@ import {
 import { type ReactNode } from "react";
 
 interface BaseProps {
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 interface RootCredenzaProps extends BaseProps {

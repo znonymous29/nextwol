@@ -18,11 +18,11 @@ export function getRandomID() {
 }
 
 export const getBaseURL = () => {
-  // Client
-  if (typeof window !== "undefined") {
-    // This will always be the most accurate
-    return new URL("/", window.location.origin);
-  }
+  // // Client
+  // if (typeof window !== "undefined") {
+  //   // This will always be the most accurate
+  //   return new URL("/", window.location.origin);
+  // }
 
   // Server and SSG
   if (process.env.NEXT_PUBLIC_URL) {
