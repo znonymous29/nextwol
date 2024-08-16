@@ -18,7 +18,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "./ui/button";
+import { Button, buttonVariants } from "./ui/button";
 import { Icons } from "./icons";
 import { cn } from "@/lib/utils";
 import { useDeleteDevice } from "@/hooks/use-device";
@@ -48,7 +48,7 @@ export function DeviceMore({
         description: t("toast.deleteSuccessDesc"),
       });
     },
-    onError: (error) => {
+    onError: (err: Error) => {
       toast({
         toastTitle: (
           <div className="flex flex-row items-center">
@@ -56,7 +56,7 @@ export function DeviceMore({
             {t("toast.deleteError")}
           </div>
         ),
-        description: error,
+        description: JSON.stringify(err, null, 2),
         variant: "destructive",
       });
     },
@@ -82,7 +82,6 @@ export function DeviceMore({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {" "}
               {t("device.deleteConfirmTitle")}
             </AlertDialogTitle>
             <AlertDialogDescription>
@@ -91,7 +90,10 @@ export function DeviceMore({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} variant="destructive">
+            <AlertDialogAction
+              onClick={handleDelete}
+              className={buttonVariants({ variant: "destructive" })}
+            >
               {t("delete")}
             </AlertDialogAction>
           </AlertDialogFooter>

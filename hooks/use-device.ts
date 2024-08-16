@@ -24,9 +24,12 @@ export function useCreateDevice(options?: any) {
         method: "POST",
         body: JSON.stringify(arg),
       });
-      console.log("resp", resp);
-      const newDevice = await resp.json();
-      return newDevice;
+      const result = await resp.json();
+      if (!resp.ok) {
+        const error = new Error(result.error);
+        throw error;
+      }
+      return result;
     },
     options,
   );
@@ -40,8 +43,12 @@ export function useEditDevice(options?: any) {
         method: "PUT",
         body: JSON.stringify(arg),
       });
-      const newDevice = await resp.json();
-      return newDevice;
+      const result = await resp.json();
+      if (!resp.ok) {
+        const error = new Error(result.error);
+        throw error;
+      }
+      return result;
     },
     options,
   );
@@ -55,8 +62,12 @@ export function useDeleteDevice(options?: any) {
         method: "DELETE",
         body: JSON.stringify(arg),
       });
-      const newDevice = await resp.json();
-      return newDevice;
+      const result = await resp.json();
+      if (!resp.ok) {
+        const error = new Error(result.error);
+        throw error;
+      }
+      return result;
     },
     options,
   );

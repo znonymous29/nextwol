@@ -25,6 +25,7 @@
       "namePlaceholder": "唯一的设备名称",
       "description": "描述",
       "optional": "可选",
+      "non-editable": "不可编辑",
       "wakeUp": "唤醒"
     },
     "toast": {
@@ -43,6 +44,14 @@
       "deleteError": "设备删除出错"
     }
   },
+  "Api": {
+    "device": {
+      "createDuplicateError": "设备名称重复",
+      "createError": "设备配置保存错误",
+      "updateError": "设备配置更新错误",
+      "deleteError": "设备配置删除错误"
+    }
+  },
   "Theme": {
     "light": "浅色",
     "dark": "深色",
@@ -53,5 +62,8 @@
     "en-US": "English",
     "zh-CN": "简体中文",
     "label": "语言"
+  },
+  "Manifest": {
+    "description": "使用 Next.js 构建的简单局域网唤醒工具"
   }
 }

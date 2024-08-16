@@ -63,33 +63,36 @@ export function DeviceForm({
     : { description: undefined };
   const t = useTranslations("HomePage");
 
-  const { trigger: createDevice, isMutating: createDeviceLoading } =
-    useCreateDevice({
-      onSuccess: () => {
-        toast({
-          toastTitle: (
-            <div className="flex flex-row items-center">
-              <Icons.success className="mr-1 h-5 text-green-400"></Icons.success>
-              {t("toast.createSuccess")}
-            </div>
-          ),
-          description: t("toast.createSuccessDesc"),
-        });
-        setOpen(false);
-      },
-      onError: (error) => {
-        toast({
-          toastTitle: (
-            <div className="flex flex-row items-center">
-              <Icons.error className="mr-1 h-5 text-red-500"></Icons.error>
-              {t("toast.createError")}
-            </div>
-          ),
-          description: error,
-          variant: "destructive",
-        });
-      },
-    });
+  const {
+    trigger: createDevice,
+    error,
+    isMutating: createDeviceLoading,
+  } = useCreateDevice({
+    onSuccess: () => {
+      toast({
+        toastTitle: (
+          <div className="flex flex-row items-center">
+            <Icons.success className="mr-1 h-5 text-green-400"></Icons.success>
+            {t("toast.createSuccess")}
+          </div>
+        ),
+        description: t("toast.createSuccessDesc"),
+      });
+      setOpen(false);
+    },
+    onError: (err: Error) => {
+      toast({
+        toastTitle: (
+          <div className="flex flex-row items-center">
+            <Icons.error className="mr-1 h-5 text-red-500"></Icons.error>
+            {t("toast.createError")}
+          </div>
+        ),
+        description: err.message,
+        variant: "destructive",
+      });
+    },
+  });
 
   const { trigger: updateDevice, isMutating: updateDeviceLoading } =
     useEditDevice({
@@ -105,7 +108,7 @@ export function DeviceForm({
         });
         setOpen(false);
       },
-      onError: (error) => {
+      onError: (err: Error) => {
         toast({
           toastTitle: (
             <div className="flex flex-row items-center">
@@ -113,7 +116,7 @@ export function DeviceForm({
               {t("toast.updateError")}
             </div>
           ),
-          description: error,
+          description: JSON.stringify(err, null, 2),
           variant: "destructive",
         });
       },
@@ -144,9 +147,15 @@ export function DeviceForm({
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{t("device.name")}</FormLabel>
+              <FormLabel>
+                {t("device.name")}({t("device.non-editable")})
+              </FormLabel>
               <FormControl>
-                <Input placeholder={t("device.namePlaceholder")} {...field} />
+                <Input
+                  disabled={type !== "create"}
+                  placeholder={t("device.namePlaceholder")}
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

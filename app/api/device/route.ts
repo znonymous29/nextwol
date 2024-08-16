@@ -1,7 +1,10 @@
+"use server";
+
 import { getDeviceConfig, saveDeviceConfig } from "@/lib/config";
 import { NextRequest, NextResponse } from "next/server";
 import { formatMacAddress, getRandomID } from "@/lib/utils";
 import { Device } from "@/lib/types";
+import { getTranslations } from "next-intl/server";
 
 export async function GET(req: Request) {
   const devices = getDeviceConfig();
@@ -9,11 +12,18 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const t = await getTranslations("Api");
+
   const body = await req.json();
   const devices = getDeviceConfig();
 
   if (devices.some((d) => d.name === body.name)) {
-    return new NextResponse("duplicate device name", { status: 403 });
+    return NextResponse.json(
+      { error: t("device.createDuplicateError") },
+      {
+        status: 400,
+      },
+    );
   }
 
   body.mac = formatMacAddress(body.mac);
@@ -22,12 +32,17 @@ export async function POST(req: Request) {
   try {
     saveDeviceConfig({ devices: newDevices });
   } catch (e) {
-    return new NextResponse("device config save error", { status: 403 });
+    return NextResponse.json(
+      { error: t("device.createError") },
+      { status: 403 },
+    );
   }
   return NextResponse.json(newDevices);
 }
 
 export async function PUT(req: Request) {
+  const t = await getTranslations("Api");
+
   const body = await req.json();
   const devices = getDeviceConfig();
   const newDevices = devices.map((device: Device) => {
@@ -35,6 +50,7 @@ export async function PUT(req: Request) {
       return {
         ...device,
         ...body,
+        mac: formatMacAddress(body.mac),
       };
     }
     return device;
@@ -42,12 +58,17 @@ export async function PUT(req: Request) {
   try {
     saveDeviceConfig({ devices: newDevices });
   } catch (e) {
-    return new NextResponse("device config update error", { status: 403 });
+    return NextResponse.json(
+      { error: t("device.updateError") },
+      { status: 403 },
+    );
   }
   return NextResponse.json(newDevices);
 }
 
 export async function DELETE(req: Request) {
+  const t = await getTranslations("Api");
+
   const body = await req.json();
 
   const devices = getDeviceConfig();
@@ -59,7 +80,10 @@ export async function DELETE(req: Request) {
   try {
     saveDeviceConfig({ devices: newDevices });
   } catch (e) {
-    return new NextResponse("device config delete error", { status: 403 });
+    return NextResponse.json(
+      { error: t("device.deleteError") },
+      { status: 403 },
+    );
   }
   return NextResponse.json(newDevices);
 }

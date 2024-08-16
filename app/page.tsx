@@ -7,6 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  // const t = await useTranslations("HomePage");
   return <Home />;
 }

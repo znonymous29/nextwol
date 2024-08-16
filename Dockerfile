@@ -1,11 +1,18 @@
 # Install dependencies only when needed
-FROM docker.io/node:20-alpine AS deps
+FROM node:20-alpine AS base
+
+FROM base AS deps
 
 WORKDIR /app
 
-COPY --link package.json pnpm-lock.yaml* ./
-
+COPY package.json pnpm-lock.yaml* ./
 SHELL ["/bin/ash", "-xeo", "pipefail", "-c"]
+
+# use aliyun mirror
+RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
+# use npmmirror
+ARG registry=https://registry.npmmirror.com/
+RUN npm config set registry $registry
 
 RUN apk add --no-cache libc6-compat \
   && apk add --no-cache --virtual .gyp python3 make g++ \
@@ -13,9 +20,9 @@ RUN apk add --no-cache libc6-compat \
 
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store pnpm fetch | grep -v "cross-device link not permitted\|Falling back to copying packages from store"
 
-RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store pnpm install -r --offline
+RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store pnpm install -r --offline && ls -l node_modules/next/dist/bin/
 
-FROM docker.io/node:20-alpine AS builder
+FROM base AS builder
 WORKDIR /app
 
 ARG BUILDTIME
@@ -26,24 +33,31 @@ COPY --link --from=deps /app/node_modules ./node_modules/
 COPY . .
 
 SHELL ["/bin/ash", "-xeo", "pipefail", "-c"]
-RUN npm run telemetry \
-  && mkdir config \
+
+RUN  npm run telemetry \ 
+  && mkdir -p config \
   && NEXT_PUBLIC_BUILDTIME=$BUILDTIME NEXT_PUBLIC_VERSION=$VERSION NEXT_PUBLIC_REVISION=$REVISION npm run build
 
-FROM docker.io/node:20-alpine AS runner
+FROM base AS runner
+WORKDIR /app
+
 LABEL org.opencontainers.image.title "NextWOL"
 LABEL org.opencontainers.image.description "A simple Wake-on-LAN utility build with Next.js"
 
 ENV NODE_ENV production
-WORKDIR /app
-
-COPY --link --chown=1000:1000 package.json next.config.js ./
-COPY --link --chown=1000:1000 /public ./public/
-COPY --link --chmod=755 docker-entrypoint.sh /usr/local/bin/
 
 RUN apk add --no-cache su-exec
 
-ENV PORT 3000
+COPY --link --chown=1000:1000 package.json next.config.mjs ./
+COPY --link --chown=1000:1000 /public ./public/
+
+RUN mkdir .next
+
+COPY --link --from=builder --chown=1000:1000 /app/.next/standalone ./
+COPY --link --from=builder --chown=1000:1000 /app/.next/static ./.next/static
+COPY --link --chmod=755 docker-entrypoint.sh /usr/local/bin/
+
+ENV PORT=3000
 EXPOSE $PORT
 
 ENTRYPOINT ["docker-entrypoint.sh"]

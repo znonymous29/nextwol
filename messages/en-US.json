@@ -25,6 +25,7 @@
       "namePlaceholder": "Unique device name",
       "description": "Description",
       "optional": "Optional",
+      "non-editable": "Non-editable",
       "wakeUp": "Wake Up"
     },
     "toast": {
@@ -43,6 +44,14 @@
       "deleteError": "Device deleted error"
     }
   },
+  "Api": {
+    "device": {
+      "createDuplicateError": "duplicate device name",
+      "createError": "device config save error",
+      "updateError": "device config update error",
+      "deleteError": "device config delete error"
+    }
+  },
   "Theme": {
     "light": "Light",
     "dark": "Dark",
@@ -53,5 +62,8 @@
     "en-US": "English",
     "zh-CN": "简体中文",
     "label": "Language"
+  },
+  "Manifest": {
+    "description": "A simple Wake-on-LAN utility build with Next.js"
   }
 }
