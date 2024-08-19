@@ -49,7 +49,6 @@ ENV NODE_ENV production
 RUN apk add --no-cache su-exec
 
 COPY --link --chown=1000:1000 package.json next.config.mjs ./
-COPY --link --chown=1000:1000 /public ./public/
 
 RUN mkdir .next
 
