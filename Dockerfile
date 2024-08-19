@@ -34,8 +34,8 @@ COPY . .
 
 SHELL ["/bin/ash", "-xeo", "pipefail", "-c"]
 
-RUN  npm run telemetry \ 
-  && mkdir -p config \
+RUN  npm run telemetry\ 
+  && mkdir -p config\
   && NEXT_PUBLIC_BUILDTIME=$BUILDTIME NEXT_PUBLIC_VERSION=$VERSION NEXT_PUBLIC_REVISION=$REVISION npm run build
 
 FROM base AS runner
