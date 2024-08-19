@@ -57,7 +57,7 @@ export function sendWolPacket(macAddress: string, port: number = 9) {
     0,
     magicPacket.length,
     port,
-    "192.168.31.64",
+    "255.255.255.255",
     (err) => {
       if (err) {
         console.error("Failed to send WOL packet:", err);
