@@ -17,7 +17,7 @@ import { Button } from "./ui/button";
 import { toast } from "./ui/use-toast";
 import { useTranslations } from "next-intl";
 
-export function DeviceCard({ key, device }: { key: string; device: Device }) {
+export function DeviceCard({ device }: { device: Device }) {
   const { data: isOnline, isLoading } = useGetDeviceIsOnline(device);
 
   const { trigger: wakeDevice } = useWakeDevice();
@@ -47,7 +47,7 @@ export function DeviceCard({ key, device }: { key: string; device: Device }) {
   };
 
   return (
-    <Card key={key}>
+    <Card>
       <CardHeader>
         <CardTitle>
           <div className="flex justify-between">
