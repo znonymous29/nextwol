@@ -1,8 +1,8 @@
 "use server";
 
 import { getDeviceConfig, saveDeviceConfig } from "@/lib/config";
-import { NextRequest, NextResponse } from "next/server";
-import { formatMacAddress, getRandomID } from "@/lib/utils";
+import { NextResponse } from "next/server";
+import { formatMacAddress } from "@/lib/utils";
 import { Device } from "@/lib/types";
 import { getTranslations } from "next-intl/server";
 
