@@ -8,11 +8,11 @@ WORKDIR /app
 COPY package.json pnpm-lock.yaml* ./
 SHELL ["/bin/ash", "-xeo", "pipefail", "-c"]
 
-# use aliyun mirror
-RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
-# use npmmirror
-ARG registry=https://registry.npmmirror.com/
-RUN npm config set registry $registry
+# # use aliyun mirror
+# RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
+# # use npmmirror
+# ARG registry=https://registry.npmmirror.com/
+# RUN npm config set registry $registry
 
 RUN apk add --no-cache libc6-compat \
   && apk add --no-cache --virtual .gyp python3 make g++ \
