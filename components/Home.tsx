@@ -34,7 +34,7 @@ export default function Home() {
         }
       }
     }
-  }, [hashData]);
+  }, [hashData, mutate]);
 
   const filteredDevices = useMemo(
     () =>
