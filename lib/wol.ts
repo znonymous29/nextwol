@@ -21,6 +21,8 @@ export async function checkDeviceIsAwake(
 
     exec(command, (error, stdout, stderr) => {
       if (error) {
+        console.log(`stdout: ${stdout}`);
+        console.error(`stderr: ${stderr}`);
         if (error.code === 1) {
           // Ping failed, host is not awake
           resolve(false);
@@ -42,23 +44,16 @@ export function sendWolPacket(macAddress: string, port: number = 9) {
     macAddress.split(":").map((byte) => parseInt(byte, 16)),
   );
 
-  // Create the Magic Packet: 6 bytes of 0xFF followed by 16 repetitions of the MAC address
-  let magicPacket = Buffer.from([0xff, 0xff, 0xff, 0xff, 0xff, 0xff]);
-  for (let i = 0; i < 16; i++) {
-    magicPacket = Buffer.concat([magicPacket, macBuffer]);
-  }
+  const wolPacket = Buffer.concat([
+    Buffer.from("ffffffffffff", "hex"),
+    Buffer.alloc(16 * macBuffer.length, macBuffer),
+  ]);
 
-  // Create a UDP socket
   const socket = dgram.createSocket("udp4");
 
-  // Send the Magic Packet to the broadcast address on port 9
-  socket.send(
-    magicPacket,
-    0,
-    magicPacket.length,
-    port,
-    "255.255.255.255",
-    (err) => {
+  socket.bind(() => {
+    socket.setBroadcast(true);
+    socket.send(wolPacket, port, "255.255.255.255", (err) => {
       if (err) {
         console.error("Failed to send WOL packet:", err);
       } else {
@@ -66,6 +61,6 @@ export function sendWolPacket(macAddress: string, port: number = 9) {
       }
       // Close the socket after sending the packet
       socket.close();
-    },
-  );
+    });
+  });
 }
