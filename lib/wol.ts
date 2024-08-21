@@ -15,7 +15,7 @@ export async function checkDeviceIsAwake(
       command = `ping -n 1 -w ${timeout} ${ipAddress}`;
     } else {
       // Linux/Mac ping command
-      const timeoutSeconds = (timeout / 1000).toFixed(1); // Convert ms to seconds and ensure one decimal place
+      const timeoutSeconds = parseFloat((timeout / 1000).toFixed(1)); // Convert ms to seconds and ensure one decimal place
       command = `ping -c 1 -W ${timeoutSeconds} ${ipAddress}`;
     }
 
