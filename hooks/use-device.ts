@@ -81,7 +81,7 @@ export function useGetDeviceIsOnline(device: Device) {
     },
     {
       refreshInterval: 4000,
-      revalidateOnMount: false,
+      revalidateOnMount: true,
     },
   );
 }
