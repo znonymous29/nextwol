@@ -15,7 +15,7 @@ export async function checkDeviceIsAwake(
       command = `ping -n 1 -w ${timeout} ${ipAddress}`;
     } else {
       // Linux/Mac ping command
-      command = `ping -c 1 -W ${timeout} ${ipAddress}`;
+      command = `fping -c 1 -t ${timeout} ${ipAddress}`;
     }
 
     exec(command, (error, stdout, stderr) => {

@@ -46,7 +46,7 @@ LABEL org.opencontainers.image.description "A simple Wake-on-LAN utility build w
 
 ENV NODE_ENV production
 
-RUN apk add --no-cache su-exec
+RUN apk add --no-cache su-exec fping
 
 COPY --link --chown=1000:1000 package.json next.config.mjs ./
 
