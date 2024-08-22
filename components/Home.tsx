@@ -11,11 +11,14 @@ import { Icons } from "./icons";
 import { useGetDevice } from "@/hooks/use-device";
 import { Input } from "./ui/input";
 import { useTranslations } from "next-intl";
+import { DeviceScanDrawer } from "./device-scan";
 
 export default function Home() {
   const { data: devices, error, isLoading, mutate } = useGetDevice();
   const { data: hashData } = useHash();
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showScanDrawer, setShowScanDrawer] = useState(false);
+
   const [searchTerm, setSearchTerm] = useState("");
   const t = useTranslations("HomePage");
 
@@ -63,9 +66,14 @@ export default function Home() {
             />
           </div>
         </div>
+        <Button onClick={() => setShowScanDrawer(true)}>
+          <Icons.net className="h-4 w-4 capitalize sm:mr-2" />
+          <span className="hidden sm:block">{t("device.lanScan")}</span>
+          <span className="sr-only">{t("device.lanScan")}</span>
+        </Button>
         <Button onClick={() => setShowCreateModal(true)}>
-          <Icons.plus className="mr-2 h-4 w-4 capitalize" />
-          {t("device.create")}
+          <Icons.plus className="h-4 w-4 capitalize sm:mr-2" />
+          <span className="hidden sm:block">{t("device.create")}</span>
           <span className="sr-only">{t("device.create")}</span>
         </Button>
         <DeviceModal
@@ -73,6 +81,7 @@ export default function Home() {
           setOpen={setShowCreateModal}
           type="create"
         />
+        <DeviceScanDrawer open={showScanDrawer} setOpen={setShowScanDrawer} />
       </header>
       {isLoading ? (
         <DeviceSkeleton />

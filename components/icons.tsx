@@ -15,6 +15,9 @@ import {
   CircleX,
   Plug,
   SatelliteDish,
+  Network,
+  Computer,
+  Server,
 } from "lucide-react";
 
 export type IconKeys = keyof typeof icons;
@@ -32,13 +35,15 @@ const icons = {
   search: Search,
   plus: Plus,
   loading: LoaderCircle,
-  device: Monitor,
+  device: Computer,
   empty: FileSearch,
   power: CirclePower,
   more: MoreVertical,
   success: CircleCheck,
   error: CircleX,
   wake: SatelliteDish,
+  net: Network,
+  lan: Server,
 };
 
 export const Icons: IconsType = icons;

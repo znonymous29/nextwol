@@ -6,3 +6,9 @@ export interface Device {
   ip: string;
   isOnline?: boolean;
 }
+
+export interface LanDevice {
+  name: string;
+  ip: string;
+  mac: string;
+}
