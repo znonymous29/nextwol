@@ -41,10 +41,10 @@ RUN  npm run telemetry\
 FROM base AS runner
 WORKDIR /app
 
-LABEL org.opencontainers.image.title "NextWOL"
-LABEL org.opencontainers.image.description "A simple Wake-on-LAN utility build with Next.js"
+LABEL org.opencontainers.image.title="NextWOL"
+LABEL org.opencontainers.image.description="A simple Wake-on-LAN utility build with Next.js"
 
-ENV NODE_ENV production
+ENV NODE_ENV=production
 
 RUN apk add --no-cache su-exec fping
 
@@ -60,4 +60,4 @@ ENV PORT=3000
 EXPOSE $PORT
 
 ENTRYPOINT ["docker-entrypoint.sh"]
-CMD HOSTNAME="0.0.0.0" node server.js
+CMD ["node", "server.js", "--hostname", "0.0.0.0"]
