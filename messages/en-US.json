@@ -26,7 +26,9 @@
       "description": "Description",
       "optional": "Optional",
       "non-editable": "Non-editable",
-      "wakeUp": "Wake Up"
+      "wakeUp": "Wake Up",
+      "lanScan": "LAN Scan",
+      "lanScanDesc": "Add devices after scanning the LAN devices"
     },
     "toast": {
       "wakeSuccess": "Wake Up",

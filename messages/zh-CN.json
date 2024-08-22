@@ -26,7 +26,9 @@
       "description": "描述",
       "optional": "可选",
       "non-editable": "不可编辑",
-      "wakeUp": "唤醒"
+      "wakeUp": "唤醒",
+      "lanScan": "局域网扫描",
+      "lanScanDesc": "扫描局域网设备后添加设备"
     },
     "toast": {
       "wakeSuccess": "唤醒",

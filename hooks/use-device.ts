@@ -1,4 +1,4 @@
-import { Device } from "@/lib/types";
+import { Device, LanDevice } from "@/lib/types";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 
@@ -97,6 +97,17 @@ export function useWakeDevice(options?: any) {
       await new Promise<void>((resolve) => {
         setTimeout(() => resolve(), 10000);
       });
+    },
+    options,
+  );
+}
+
+export function useScanLocalDevices(options?: any) {
+  return useSWR<LanDevice[]>(
+    "/api/device/scan",
+    async (url: string) => {
+      const resp = await fetch(url);
+      return resp.json();
     },
     options,
   );
