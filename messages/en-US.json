@@ -26,6 +26,10 @@
       "description": "Description",
       "optional": "Optional",
       "non-editable": "Non-editable",
+      "noData": "No data",
+      "noDataDesc": "No device data found, please create a device first.",
+      "noFound": "No device found",
+      "noFoundDesc": "No device found, please check your configuration or local network.",
       "wakeUp": "Wake Up",
       "lanScan": "LAN Scan",
       "lanScanDesc": "Add devices after scanning the LAN devices"

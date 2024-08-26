@@ -26,6 +26,10 @@
       "description": "描述",
       "optional": "可选",
       "non-editable": "不可编辑",
+      "noData": "没有数据",
+      "noDataDesc": "未找到设备数据，请先创建设备。",
+      "noFound": "未找到设备",
+      "noFoundDesc": "没有找到设备，请检查你的配置或者局域网网络。",
       "wakeUp": "唤醒",
       "lanScan": "局域网扫描",
       "lanScanDesc": "扫描局域网设备后添加设备"

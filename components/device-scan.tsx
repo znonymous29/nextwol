@@ -22,6 +22,7 @@ import {
 import { DeviceForm } from "./device-form";
 import { useTranslations } from "next-intl";
 import { Icons } from "./icons";
+import { DeviceEmpty } from "./device-empty";
 
 interface DeviceScanDrawerProps {
   open: boolean;
@@ -51,7 +52,7 @@ export function DeviceScanDrawer({
         <div>
           <Accordion type="single" collapsible className="w-full px-4 pb-10">
             {isLoading ? (
-              <div>Loading...</div>
+              <div>Scanning...</div>
             ) : devices && devices.length > 0 ? (
               <>
                 {devices.map((device) => (
@@ -90,7 +91,11 @@ export function DeviceScanDrawer({
                 ))}
               </>
             ) : (
-              <div>No devices found.</div>
+              <DeviceEmpty
+                className="mt-20"
+                title={t("device.noFound")}
+                desc={t("device.noFoundDesc")}
+              />
             )}
           </Accordion>
         </div>

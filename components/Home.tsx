@@ -92,7 +92,11 @@ export default function Home() {
           ))}
         </div>
       ) : (
-        <DeviceEmpty className="mt-20" />
+        <DeviceEmpty
+          title={t("device.noData")}
+          desc={t("device.noDataDesc")}
+          className="mt-20"
+        />
       )}
     </section>
   );
