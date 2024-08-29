@@ -3,27 +3,43 @@ import dgram from "dgram";
 
 export async function checkDeviceIsAwake(
   ipAddress: string,
-  timeout: number = 300,
+  timeout: number = 1000,
+  retries: number = 3
 ): Promise<boolean> {
+  const isWindows = process.platform.startsWith("win");
+
+  try {
+    if (isWindows) {
+      await pingWindows(ipAddress, timeout, retries);
+    } else {
+      await pingLinux(ipAddress, timeout, retries);
+    }
+    return true; // 如果没有抛出错误，设备是醒着的
+  } catch (error) {
+    console.log(`设备唤醒检查失败: ${error}`);
+    return false;
+  }
+}
+
+function pingWindows(ipAddress: string, timeout: number, retries: number): Promise<void> {
   return new Promise((resolve, reject) => {
-    const isWindows = process.platform.substring(0, 3) === 'win'
-
-    const command = isWindows ?`ping -n 1 -w ${timeout} ${ipAddress}`:`fping -c 1 -t ${timeout} ${ipAddress}`
-
-    exec(command, (error, stdout, stderr) => {
+    exec(`ping -n ${retries} -w ${timeout} ${ipAddress}`, (error) => {
       if (error) {
-        console.log(`stdout: ${stdout}`);
-        console.error(`stderr: ${stderr}`);
-        if (error.code === 1) {
-          // Ping failed, host is not awake
-          resolve(false);
-        } else {
-          // Other error
-          reject(`Ping command error: ${error.message}`);
-        }
+        reject(error);
       } else {
-        // Ping succeeded, host is awake
-        resolve(true);
+        resolve();
+      }
+    });
+  });
+}
+
+function pingLinux(ipAddress: string, timeout: number, retries: number): Promise<void> {
+  return new Promise((resolve, reject) => {
+    exec(`fping -c ${retries} -t ${timeout} ${ipAddress}`, (error) => {
+      if (error) {
+        reject(error);
+      } else {
+        resolve();
       }
     });
   });
@@ -50,7 +66,6 @@ export function sendWolPacket(macAddress: string, port: number = 9) {
       } else {
         console.log("WOL packet sent successfully.");
       }
-      // Close the socket after sending the packet
       socket.close();
     });
   });

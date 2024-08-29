@@ -1,5 +1,9 @@
 import { exec } from "child_process";
 import { isIP } from "net";
+import { promisify } from "util";
+
+const execAsync = promisify(exec);
+
 
 export interface IArpTableRow {
   ip: string;
@@ -9,71 +13,54 @@ export interface IArpTableRow {
 
 export type IArpTable = IArpTableRow[];
 
+function parseWindowsRow(row: string): IArpTableRow | null {
+  const [ip, mac, type] = row.trim().split(/\s+/);
+  return isValidRow(ip, mac) ? { ip, mac: normalize(mac), type } as IArpTableRow : null;
+}
+
+function parseUnixRow(row: string): IArpTableRow | null {
+  const match = /.*\((.*?)\) \w+ (.{0,17}) (?:\[ether]|on)/g.exec(row);
+  if (match?.length === 3) {
+    const [, ip, mac] = match;
+    return isValidRow(ip, mac) ? { ip, mac: fixMAC(mac), type: "unknown" } : null;
+  }
+  return null;
+}
+
+function isValidRow(ip: string, mac: string): boolean {
+  return isIP(ip) !== 0 && isMAC(mac);
+}
+
 const normalize = (mac: string): string => mac.replace(/-/g, ":").toLowerCase();
 
 const fixMAC = (mac: string): string =>
   normalize(mac)
     .split(":")
-    .map((part) => (part.length === 1 ? "0" + part : part))
+    .map((part) => part.padStart(2, "0"))
     .join(":");
 
 const isMAC = (mac: string): boolean =>
   /^([0-9A-F]{2}[:-]){5}([0-9A-F]{2})$/i.test(mac);
 
-export function arpScan(): Promise<IArpTable> {
-  return new Promise((resolve, reject) => {
-    const isWindows = process.platform.substring(0, 3) === "win";
-    const command = isWindows ? "arp -a" : "arp -an";
+export async function arpScan(): Promise<IArpTable> {
+  const isWindows = process.platform.startsWith("win");
+  const command = isWindows ? "arp -a" : "arp -an";
 
-    exec(command, (err, rawArpData) => {
-      if (err) {
-        reject(err);
-        return;
+  try {
+    const { stdout: rawArpData } = await execAsync(command);
+    const rows = rawArpData.split("\n");
+    return rows.reduce<IArpTable>((table, row) => {
+      const parsedRow = isWindows ? parseWindowsRow(row) : parseUnixRow(row);
+      if (parsedRow) {
+        table.push(parsedRow);
       }
-
-      const rows = rawArpData.split("\n");
-
-      const table: IArpTable = [];
-
-      for (const row of rows) {
-        let ip: string;
-        let mac: string;
-        let type: IArpTableRow["type"];
-
-        if (isWindows) {
-          [ip, mac, type] = row.trim().replace(/\s+/g, " ").split(" ") as [
-            string,
-            string,
-            IArpTableRow["type"],
-          ];
-        } else {
-          // Parse the rows as they are returned on unix (Mac or Linux) systems
-          const match = /.*\((.*?)\) \w+ (.{0,17}) (?:\[ether]|on)/g.exec(row);
-          if (match && match.length === 3) {
-            ip = match[1];
-            mac = fixMAC(match[2]);
-            type = "unknown";
-          } else {
-            continue;
-          }
-        }
-
-        /*
-          If `ip` isn't a valid IP address or `mac` isn't
-          a valid MAC address then this is a header
-          row (e.g. "Interface: 192.168.137.1 --- 0x2")
-          so we can just ignore it.
-        */
-        if (!isIP(ip) || !isMAC(mac)) continue;
-
-        table.push({
-          ip,
-          mac: normalize(mac),
-          type,
-        });
-      }
-
-      resolve(table);
-    });
-  });
+      return table;
+    }, []);
+  } catch (err) {
+    if (err instanceof Error) {
+      throw new Error(`ARP扫描失败: ${err.message}`);
+    } else {
+      throw new Error(`ARP扫描失败: 未知错误`);
+    }
+  }
 }
