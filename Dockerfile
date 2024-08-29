@@ -60,4 +60,4 @@ ENV PORT=3000
 EXPOSE $PORT
 
 ENTRYPOINT ["docker-entrypoint.sh"]
-CMD ["node", "server.js", "--hostname", "0.0.0.0"]
+CMD HOSTNAME="0.0.0.0" node server.js
