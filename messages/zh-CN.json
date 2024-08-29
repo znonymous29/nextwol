@@ -32,7 +32,8 @@
       "noFoundDesc": "没有找到设备，请检查你的配置或者局域网网络。",
       "wakeUp": "唤醒",
       "lanScan": "局域网扫描",
-      "lanScanDesc": "扫描局域网设备后添加设备"
+      "lanScanDesc": "扫描局域网设备后添加设备",
+      "scanning": "扫描中"
     },
     "toast": {
       "wakeSuccess": "唤醒",

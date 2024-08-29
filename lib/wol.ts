@@ -1,5 +1,4 @@
 import { exec } from "child_process";
-import * as os from "os";
 import dgram from "dgram";
 
 export async function checkDeviceIsAwake(
@@ -7,16 +6,9 @@ export async function checkDeviceIsAwake(
   timeout: number = 300,
 ): Promise<boolean> {
   return new Promise((resolve, reject) => {
-    const platform = os.platform();
-    let command = "";
+    const isWindows = process.platform.substring(0, 3) === 'win'
 
-    if (platform === "win32") {
-      // Windows ping command
-      command = `ping -n 1 -w ${timeout} ${ipAddress}`;
-    } else {
-      // Linux/Mac ping command
-      command = `fping -c 1 -t ${timeout} ${ipAddress}`;
-    }
+    const command = isWindows ?`ping -n 1 -w ${timeout} ${ipAddress}`:`fping -c 1 -t ${timeout} ${ipAddress}`
 
     exec(command, (error, stdout, stderr) => {
       if (error) {

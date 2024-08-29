@@ -32,7 +32,8 @@
       "noFoundDesc": "No device found, please check your configuration or local network.",
       "wakeUp": "Wake Up",
       "lanScan": "LAN Scan",
-      "lanScanDesc": "Add devices after scanning the LAN devices"
+      "lanScanDesc": "Add devices after scanning the LAN devices",
+      "scanning": "scanning"
     },
     "toast": {
       "wakeSuccess": "Wake Up",
