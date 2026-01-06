@@ -7,15 +7,28 @@
 
 const fs = require("fs");
 const path = require("path");
-const { execSync } = require("child_process");
+
+// 检查是否在 CI/Docker 环境中
+if (process.env.CI || process.env.DOCKER_BUILD || !process.env.USER) {
+  // 在 CI/Docker 环境中跳过 Git hooks 设置
+  process.exit(0);
+}
+
+// 检查脚本文件是否存在
+const scriptDir = __dirname;
+if (!fs.existsSync(scriptDir)) {
+  console.log("⚠️  scripts 目录不存在，跳过 Git hooks 设置");
+  process.exit(0);
+}
 
 const hooksDir = path.join(__dirname, "..", ".git", "hooks");
 const preCommitHook = path.join(hooksDir, "pre-commit");
 const preCommitScript = path.join(__dirname, "pre-commit.sh");
 
 // 检查是否在 Git 仓库中
-if (!fs.existsSync(path.join(__dirname, "..", ".git"))) {
-  console.log("⚠️  不在 Git 仓库中，跳过 Git hooks 设置");
+const gitDir = path.join(__dirname, "..", ".git");
+if (!fs.existsSync(gitDir)) {
+  // 在 Docker 构建或非 Git 环境中，静默退出
   process.exit(0);
 }
 
@@ -30,7 +43,7 @@ if (fs.existsSync(preCommitHook)) {
   // 如果已经包含我们的脚本，跳过
   if (existingContent.includes("update-version.js")) {
     console.log("✅ Git pre-commit hook 已设置");
-    return;
+    process.exit(0);
   }
   // 备份现有的 hook
   fs.writeFileSync(`${preCommitHook}.backup`, existingContent);
