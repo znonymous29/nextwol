@@ -20,6 +20,9 @@ RUN apk add --no-cache libc6-compat \
 
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store pnpm fetch | grep -v "cross-device link not permitted\|Falling back to copying packages from store"
 
+# 复制 scripts 目录以便 prepare 脚本可以运行（它会检测 DOCKER_BUILD 环境变量并跳过）
+COPY scripts/ ./scripts/
+
 # 在 Docker 构建环境中跳过 prepare 脚本（Git hooks 设置）
 ENV DOCKER_BUILD=1
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store pnpm install -r --offline && ls -l node_modules/next/dist/bin/
