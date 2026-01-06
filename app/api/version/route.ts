@@ -108,7 +108,9 @@ async function checkForUpdate(currentVersion: string): Promise<{
     return {
       hasUpdate,
       latestVersion,
-      updateUrl: data.html_url || `https://github.com/${repoOwner}/${repoName}/releases/latest`,
+      updateUrl:
+        data.html_url ||
+        `https://github.com/${repoOwner}/${repoName}/releases/latest`,
     };
   } catch (error) {
     // 如果 GitHub API 失败，尝试从 package.json 读取（如果有）
@@ -137,4 +139,3 @@ function compareVersions(v1: string, v2: string): number {
 
   return 0;
 }
-
