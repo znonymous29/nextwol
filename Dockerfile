@@ -39,9 +39,14 @@ COPY . .
 
 SHELL ["/bin/ash", "-xeo", "pipefail", "-c"]
 
+# 将构建参数转换为环境变量，供 update-version.js 使用
+ENV NEXT_PUBLIC_VERSION=$VERSION
+ENV NEXT_PUBLIC_BUILDTIME=$BUILDTIME
+ENV NEXT_PUBLIC_REVISION=$REVISION
+
 RUN  npm run telemetry\ 
   && mkdir -p config\
-  && NEXT_PUBLIC_BUILDTIME=$BUILDTIME NEXT_PUBLIC_VERSION=$VERSION NEXT_PUBLIC_REVISION=$REVISION npm run build
+  && npm run build
 
 FROM base AS runner
 WORKDIR /app

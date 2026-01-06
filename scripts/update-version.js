@@ -11,19 +11,34 @@ const path = require("path");
 // 读取 package.json 获取版本号
 const packageJsonPath = path.join(__dirname, "..", "package.json");
 const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf8"));
-const version = packageJson.version || "0.1.0";
+const version =
+  process.env.NEXT_PUBLIC_VERSION ||
+  process.env.VERSION ||
+  packageJson.version ||
+  "0.1.0";
 
-// 获取 Git 提交版本（如果可用）
+// 获取 Git 提交版本（优先使用环境变量，然后是 Git）
 let revision = "unknown";
-try {
-  const { execSync } = require("child_process");
-  revision = execSync("git rev-parse HEAD", { encoding: "utf8" }).trim();
-} catch (error) {
-  console.warn("无法获取 Git 提交版本，使用默认值");
+if (process.env.NEXT_PUBLIC_REVISION || process.env.REVISION) {
+  revision = process.env.NEXT_PUBLIC_REVISION || process.env.REVISION;
+} else {
+  try {
+    const { execSync } = require("child_process");
+    revision = execSync("git rev-parse HEAD", {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"], // 静默 stderr，避免显示 git: not found 错误
+    }).trim();
+  } catch (error) {
+    // Git 不可用或不在 Git 仓库中，静默使用默认值
+    // 在 Docker 构建环境中这是正常的
+  }
 }
 
-// 生成构建时间（Unix 时间戳）
-const buildTime = Math.floor(Date.now() / 1000);
+// 生成构建时间（优先使用环境变量）
+const buildTime =
+  process.env.NEXT_PUBLIC_BUILDTIME ||
+  process.env.BUILDTIME ||
+  Math.floor(Date.now() / 1000);
 
 // .env.local 文件路径
 const envLocalPath = path.join(__dirname, "..", ".env.local");
