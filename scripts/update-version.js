@@ -8,14 +8,24 @@
 const fs = require("fs");
 const path = require("path");
 
-// 读取 package.json 获取版本号
+// 读取 package.json 获取版本号（优先使用 package.json 中的版本号）
 const packageJsonPath = path.join(__dirname, "..", "package.json");
 const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf8"));
-const version =
-  process.env.NEXT_PUBLIC_VERSION ||
-  process.env.VERSION ||
-  packageJson.version ||
-  "0.1.0";
+const packageVersion = packageJson.version || "0.1.0";
+
+// 版本号验证：确保是有效的版本号格式（x.y.z），而不是分支名
+function isValidVersion(version) {
+  // 检查是否符合语义化版本号格式（x.y.z）
+  return /^\d+\.\d+\.\d+/.test(version);
+}
+
+// 优先使用 package.json 中的版本号，只有在环境变量是有效版本号时才使用
+let version = packageVersion;
+if (process.env.NEXT_PUBLIC_VERSION && isValidVersion(process.env.NEXT_PUBLIC_VERSION)) {
+  version = process.env.NEXT_PUBLIC_VERSION;
+} else if (process.env.VERSION && isValidVersion(process.env.VERSION)) {
+  version = process.env.VERSION;
+}
 
 // 获取 Git 提交版本（优先使用环境变量，然后是 Git）
 let revision = "unknown";
