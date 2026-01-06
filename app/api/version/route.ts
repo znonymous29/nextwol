@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { readFileSync } from "fs";
 import { join } from "path";
 
+// 强制动态渲染，因为使用了 request.url
+export const dynamic = "force-dynamic";
+
 interface VersionInfo {
   version: string;
   buildTime: number;

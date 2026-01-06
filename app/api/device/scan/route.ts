@@ -2,6 +2,9 @@ import { arpScan } from "@/lib/arp";
 import { NextResponse } from "next/server";
 import { IArpTableRow } from "@/lib/arp";
 
+// 强制动态渲染，因为使用了 request.url
+export const dynamic = "force-dynamic";
+
 // 内存缓存
 interface CacheEntry {
   data: IArpTableRow[];
