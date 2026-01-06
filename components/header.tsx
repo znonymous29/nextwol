@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Icons } from "@/components/icons";
 import { ThemeSwitcher } from "./theme-switcher";
 import { LocaleSwitcher } from "./locale-switcher";
+import { VersionInfo } from "./version-info";
 
 export function Header() {
   return (
@@ -12,6 +13,7 @@ export function Header() {
           <span className="inline-block font-bold">NextWOL</span>
         </Link>
         <div className="flex flex-1 items-center justify-end space-x-4">
+          <VersionInfo />
           <ThemeSwitcher />
           <LocaleSwitcher />
         </div>

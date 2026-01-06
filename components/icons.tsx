@@ -18,6 +18,7 @@ import {
   Network,
   Computer,
   Server,
+  RefreshCw,
 } from "lucide-react";
 
 export type IconKeys = keyof typeof icons;
@@ -35,6 +36,8 @@ const icons = {
   search: Search,
   plus: Plus,
   loading: LoaderCircle,
+  loader: LoaderCircle,
+  refresh: RefreshCw,
   device: Computer,
   empty: FileSearch,
   power: CirclePower,

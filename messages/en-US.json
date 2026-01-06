@@ -33,7 +33,8 @@
       "wakeUp": "Wake Up",
       "lanScan": "LAN Scan",
       "lanScanDesc": "Add devices after scanning the LAN devices",
-      "scanning": "scanning"
+      "scanning": "scanning",
+      "refresh": "Refresh"
     },
     "toast": {
       "wakeSuccess": "Wake Up",
@@ -72,5 +73,16 @@
   },
   "Manifest": {
     "description": "A simple Wake-on-LAN utility build with Next.js"
+  },
+  "Version": {
+    "versionInfo": "Version Information",
+    "currentVersion": "Current Version",
+    "revision": "Revision",
+    "buildTime": "Build Time",
+    "viewSource": "View Source Code",
+    "updateAvailable": "Update Available",
+    "updateMessage": "A new version {latest} is available. Current version is {current}. Would you like to download it?",
+    "updateNow": "Update Now",
+    "later": "Remind Me Later"
   }
 }

@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction, useEffect } from "react";
+import { Dispatch, SetStateAction, useEffect, useState } from "react";
 
 import {
   Drawer,
@@ -12,6 +12,7 @@ import {
   DrawerNestedRoot,
 } from "@/components/ui/drawer";
 import { useScanLocalDevices } from "@/hooks/use-device";
+import { Button } from "@/components/ui/button";
 
 import {
   Accordion,
@@ -19,7 +20,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { ScrollArea } from "@/components/ui/scroll-area"
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 import { DeviceForm } from "./device-form";
 import { useTranslations } from "next-intl";
@@ -36,28 +37,86 @@ export function DeviceScanDrawer({
   setOpen,
   ...props
 }: DeviceScanDrawerProps) {
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const { data: devices, error, isLoading, mutate } = useScanLocalDevices();
+  const t = useTranslations("HomePage");
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      // 强制刷新缓存
+      await mutate(
+        async () => {
+          const resp = await fetch("/api/device/scan?refresh=true");
+          if (!resp.ok) {
+            throw new Error("刷新失败");
+          }
+          return resp.json();
+        },
+        { revalidate: false },
+      );
+    } catch (error) {
+      console.error("刷新扫描失败:", error);
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
   useEffect(() => {
     if (!open) {
       return;
     }
   }, [open]);
-  const { data: devices, error, isLoading, mutate } = useScanLocalDevices();
-  const t = useTranslations("HomePage");
 
   return (
     <Drawer open={open} onOpenChange={setOpen} {...props}>
       <DrawerContent>
         <DrawerHeader>
-          <DrawerTitle>{t("device.lanScan")}</DrawerTitle>
-          <DrawerDescription>{t("device.lanScanDesc")}</DrawerDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <DrawerTitle>{t("device.lanScan")}</DrawerTitle>
+              <DrawerDescription>{t("device.lanScanDesc")}</DrawerDescription>
+            </div>
+            <Button
+              onClick={handleRefresh}
+              disabled={isLoading || isRefreshing}
+              variant="outline"
+              size="sm"
+              className="ml-4"
+            >
+              {isRefreshing || isLoading ? (
+                <>
+                  <Icons.loader className="mr-2 h-4 w-4 animate-spin" />
+                  {t("device.scanning")}
+                </>
+              ) : (
+                <>
+                  <Icons.refresh className="mr-2 h-4 w-4" />
+                  {t("device.refresh") || "刷新"}
+                </>
+              )}
+            </Button>
+          </div>
         </DrawerHeader>
         <div>
           <Accordion type="single" collapsible className="w-full px-4 pb-10">
             {isLoading ? (
               <div className="flex items-center justify-center">
-                <svg className="animate-spin h-5 w-5 mr-3" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                <svg className="mr-3 h-5 w-5 animate-spin" viewBox="0 0 24 24">
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                    fill="none"
+                  ></circle>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
                 </svg>
                 <span>{t("device.scanning")}...</span>
               </div>

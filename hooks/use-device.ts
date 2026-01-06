@@ -109,6 +109,22 @@ export function useScanLocalDevices(options?: any) {
       const resp = await fetch(url);
       return resp.json();
     },
-    options,
+    {
+      revalidateOnFocus: false,
+      ...options,
+    },
   );
+}
+
+/**
+ * 强制刷新扫描结果
+ */
+export function useRefreshScan() {
+  return async () => {
+    const resp = await fetch("/api/device/scan?refresh=true");
+    if (!resp.ok) {
+      throw new Error("刷新扫描失败");
+    }
+    return resp.json();
+  };
 }

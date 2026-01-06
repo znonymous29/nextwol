@@ -3,11 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/update-version.js && next dev",
+    "build": "node scripts/update-version.js && next build",
     "start": "next start",
     "lint": "next lint",
-    "telemetry": "next telemetry disable"
+    "telemetry": "next telemetry disable",
+    "version:update": "node scripts/update-version.js",
+    "prepare": "node scripts/setup-git-hooks.js"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
