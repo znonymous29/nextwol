@@ -21,7 +21,10 @@ function isValidVersion(version) {
 
 // 优先使用 package.json 中的版本号，只有在环境变量是有效版本号时才使用
 let version = packageVersion;
-if (process.env.NEXT_PUBLIC_VERSION && isValidVersion(process.env.NEXT_PUBLIC_VERSION)) {
+if (
+  process.env.NEXT_PUBLIC_VERSION &&
+  isValidVersion(process.env.NEXT_PUBLIC_VERSION)
+) {
   version = process.env.NEXT_PUBLIC_VERSION;
 } else if (process.env.VERSION && isValidVersion(process.env.VERSION)) {
   version = process.env.VERSION;
