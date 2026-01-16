@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  useVersion,
-  formatVersion,
-  formatBuildTime,
-} from "@/hooks/use-version";
+import { useVersion, formatVersion } from "@/hooks/use-version";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -59,14 +55,6 @@ export function VersionInfo() {
               </span>
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem className="flex flex-col items-start gap-1">
-            <span className="text-xs text-muted-foreground">
-              {t("buildTime")}
-            </span>
-            <span className="text-xs">
-              {formatBuildTime(versionInfo.buildTime)}
-            </span>
-          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() => {
