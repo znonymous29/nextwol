@@ -6,6 +6,23 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
+## 📋 更新日志
+
+### v0.1.3 (2024-08-29)
+
+- **优化**: LAN 扫描自动过滤虚拟网络（Docker 172.16.x.x、VirtualBox 192.168.56.x、链路本地地址）
+- **优化**: WOL 广播地址过滤虚拟网络，避免无效广播
+- **优化**: 设备在线检测响应速度，离线设备从 9 秒降至 1 秒
+- **优化**: 修复 fping 超时单位错误（毫秒/秒混淆）
+- **优化**: SWR 请求去重，防止请求堆积
+- **安全**: IP 地址接口添加格式校验，防止命令注入
+- **功能**: 创建设备时检查 MAC 地址唯一性
+- **修复**: 表单验证逻辑，使用正确的 handleSubmit 验证流程
+
+### v0.1.2
+
+- 初始版本
+
 ## ✨ 主要功能
 
 - 🔌 **设备唤醒**：支持跨子网唤醒，兼容 Windows 和 Linux 系统

@@ -128,13 +128,11 @@ export function DeviceForm({
     defaultValues,
   });
 
-  function onSubmit() {
+  function onSubmit(data: DeviceFormValues) {
     if (type === "create") {
-      const data = form.getValues();
       createDevice(data);
     }
     if (type === "update" && device) {
-      const data = form.getValues();
       updateDevice(data);
     }
   }

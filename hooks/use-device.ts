@@ -80,8 +80,10 @@ export function useGetDeviceIsOnline(device: Device) {
       return resp.json();
     },
     {
-      refreshInterval: 4000,
+      refreshInterval: 5000,
       revalidateOnMount: true,
+      dedupingInterval: 5000, // 5秒内相同请求去重
+      shouldRetryOnError: false, // 出错不重试，避免堆积
     },
   );
 }

@@ -85,7 +85,36 @@ const isMAC = (mac: string): boolean =>
   /^([0-9A-F]{2}[:-]){5}([0-9A-F]{2})$/i.test(mac);
 
 /**
- * 获取本地网络接口信息
+ * 判断IP是否属于虚拟网络（Docker、VMware、VPN等）
+ * 这些网络通常不应该出现在LAN扫描结果中
+ */
+function isVirtualNetwork(ip: string): boolean {
+  const parts = ip.split(".").map(Number);
+
+  // Docker默认网桥网络: 172.16.0.0/12 (172.16.0.0 - 172.31.255.255)
+  if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) {
+    return true;
+  }
+
+  // VMware虚拟网络: 192.168.x.0/24 (常见的VMware NAT网络)
+  // VirtualBox: 192.168.56.0/24
+  if (parts[0] === 192 && parts[1] === 168) {
+    // 56.x 是 VirtualBox host-only 网络
+    if (parts[2] === 56) {
+      return true;
+    }
+  }
+
+  // 链路本地地址: 169.254.0.0/16
+  if (parts[0] === 169 && parts[1] === 254) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * 获取本地网络接口信息（过滤虚拟网络）
  */
 function getNetworkInterfaces(): NetworkInterface[] {
   const interfaces: NetworkInterface[] = [];
@@ -97,6 +126,12 @@ function getNetworkInterfaces(): NetworkInterface[] {
 
     for (const addr of iface) {
       if (addr.family === "IPv4" && !addr.internal && addr.netmask) {
+        // 过滤虚拟网络接口
+        if (isVirtualNetwork(addr.address)) {
+          console.log(`跳过虚拟网络接口: ${name} (${addr.address})`);
+          continue;
+        }
+
         const cidr = calculateCIDR(addr.netmask);
         interfaces.push({
           address: addr.address,

@@ -55,6 +55,7 @@
   "Api": {
     "device": {
       "createDuplicateError": "设备名称重复",
+      "createDuplicateMacError": "MAC地址已存在",
       "createError": "设备配置保存错误",
       "updateError": "设备配置更新错误",
       "deleteError": "设备配置删除错误"

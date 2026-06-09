@@ -27,6 +27,17 @@ export async function POST(req: Request) {
   }
 
   body.mac = formatMacAddress(body.mac);
+
+  // 检查MAC地址是否已存在
+  if (devices.some((d) => d.mac === body.mac)) {
+    return NextResponse.json(
+      { error: t("device.createDuplicateMacError") },
+      {
+        status: 400,
+      },
+    );
+  }
+
   const newDevices = devices.concat(body);
 
   try {

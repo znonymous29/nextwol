@@ -55,6 +55,7 @@
   "Api": {
     "device": {
       "createDuplicateError": "duplicate device name",
+      "createDuplicateMacError": "duplicate MAC address",
       "createError": "device config save error",
       "updateError": "device config update error",
       "deleteError": "device config delete error"

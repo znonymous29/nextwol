@@ -14,8 +14,8 @@ const execAsync = promisify(exec);
  */
 export async function checkDeviceIsAwake(
   ipAddress: string,
-  timeout: number = 3000,
-  retries: number = 3,
+  timeout: number = 1000,
+  retries: number = 1,
 ): Promise<boolean> {
   const isWindows = process.platform.startsWith("win");
 
@@ -41,12 +41,11 @@ async function pingWindows(
   retries: number,
 ): Promise<void> {
   // Windows ping: -n 次数 -w 超时(毫秒)
-  const timeoutSeconds = Math.ceil(timeout / 1000);
-  const command = `ping -n ${retries} -w ${timeoutSeconds * 1000} ${ipAddress}`;
+  const command = `ping -n ${retries} -w ${timeout} ${ipAddress}`;
 
   try {
-    const { stdout, stderr } = await execAsync(command, {
-      timeout: timeout * retries + 2000,
+    const { stdout } = await execAsync(command, {
+      timeout: timeout * retries + 1000,
     });
 
     // 检查输出中是否包含成功标志
@@ -72,10 +71,10 @@ async function pingLinux(
 ): Promise<void> {
   // 先尝试使用fping（更快）
   try {
-    const timeoutMs = Math.ceil(timeout / 1000);
-    const command = `fping -c ${retries} -t ${timeoutMs} ${ipAddress} 2>&1`;
+    // fping -t 参数单位是毫秒
+    const command = `fping -c ${retries} -t ${timeout} ${ipAddress} 2>&1`;
     const { stdout } = await execAsync(command, {
-      timeout: timeout * retries + 2000,
+      timeout: timeout * retries + 1000,
     });
 
     // fping成功时输出包含响应统计
@@ -106,7 +105,7 @@ async function pingLinuxStandard(
 
   try {
     const { stdout } = await execAsync(command, {
-      timeout: timeout * retries + 2000,
+      timeout: timeout * retries + 1000,
     });
 
     // 检查输出中是否包含成功标志
@@ -144,7 +143,31 @@ function normalizeMacAddress(macAddress: string): string {
 }
 
 /**
- * 获取本地网络接口的广播地址
+ * 判断IP是否属于虚拟网络（Docker、VMware、VPN等）
+ */
+function isVirtualNetwork(ip: string): boolean {
+  const parts = ip.split(".").map(Number);
+
+  // Docker默认网桥网络: 172.16.0.0/12
+  if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) {
+    return true;
+  }
+
+  // VirtualBox host-only: 192.168.56.0/24
+  if (parts[0] === 192 && parts[1] === 168 && parts[2] === 56) {
+    return true;
+  }
+
+  // 链路本地地址: 169.254.0.0/16
+  if (parts[0] === 169 && parts[1] === 254) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * 获取本地网络接口的广播地址（过滤虚拟网络）
  * @returns 广播地址数组
  */
 function getBroadcastAddresses(): string[] {
@@ -158,8 +181,12 @@ function getBroadcastAddresses(): string[] {
       if (!iface) continue;
 
       for (const addr of iface) {
-        // 只处理IPv4地址
+        // 只处理IPv4地址，跳过虚拟网络
         if (addr.family === "IPv4" && !addr.internal) {
+          if (isVirtualNetwork(addr.address)) {
+            continue;
+          }
+
           // 计算子网广播地址
           const parts = addr.address.split(".").map(Number);
           const netmaskParts = addr.netmask?.split(".").map(Number) || [
